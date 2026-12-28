@@ -1,9 +1,24 @@
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+
+from app.database import Base, engine
+from app import models
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create database tables during local development.
+    Base.metadata.create_all(bind=engine)
+    yield
+
 
 app = FastAPI(
     title="SecureBank Lab",
     description="A controlled banking API for authorised security testing.",
-    version="0.1.0",
+    version="0.2.0",
+    lifespan=lifespan,
 )
 
 
@@ -12,7 +27,7 @@ def root():
     return {
         "application": "SecureBank Lab",
         "message": "Banking API is running.",
-        "version": "0.1.0",
+        "version": "0.2.0",
     }
 
 
