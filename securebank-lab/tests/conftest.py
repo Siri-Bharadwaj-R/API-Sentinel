@@ -41,3 +41,10 @@ def client(tmp_path):
     finally:
         app.dependency_overrides.pop(get_db, None)
         test_engine.dispose()
+
+@pytest.fixture(autouse=True)
+def jwt_test_secret(monkeypatch):
+    monkeypatch.setenv(
+        "SECUREBANK_JWT_SECRET",
+        "test-only-secret-key-at-least-32-characters-long",
+    )
