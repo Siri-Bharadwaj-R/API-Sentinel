@@ -43,3 +43,25 @@ def test_user_response_excludes_password_hash():
 
     assert "password_hash" not in response_data
     assert response_data["email"] == "customer@example.com"
+
+
+def test_valid_user_login():
+    from app.schemas import UserLogin
+
+    user = UserLogin(
+        email="customer@example.com",
+        password="SecureBankTest@123",
+    )
+
+    assert user.email == "customer@example.com"
+    assert user.password == "SecureBankTest@123"
+
+
+def test_empty_login_password_is_rejected():
+    from app.schemas import UserLogin
+
+    with pytest.raises(ValidationError):
+        UserLogin(
+            email="customer@example.com",
+            password="",
+        )
