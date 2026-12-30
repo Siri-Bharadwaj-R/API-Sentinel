@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.schemas import UserCreate, UserResponse
-from app.security import hash_password
+from app.schemas import UserCreate, UserResponse, UserLogin, TokenResponse
+from app.security import hash_password, verify_password
+from app.tokens import create_access_token
 
 
 router = APIRouter(
@@ -58,3 +59,35 @@ def register_user(
         )
 
     return new_user
+
+
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+)
+def login_user(
+    user_data: UserLogin,
+    db: Session = Depends(get_db),
+):
+    normalized_email = str(user_data.email).lower()
+
+    user = db.scalar(
+        select(User).where(User.email == normalized_email)
+    )
+
+    if (
+        not user
+        or not verify_password(user_data.password, user.password_hash)
+        or not user.is_active
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password.",
+        )
+
+    access_token = create_access_token(str(user.id))
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+    }
