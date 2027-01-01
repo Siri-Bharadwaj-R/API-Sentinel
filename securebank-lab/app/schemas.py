@@ -1,5 +1,7 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from decimal import Decimal
+from typing import Literal
 
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class UserCreate(BaseModel):
     email: EmailStr
@@ -22,4 +24,18 @@ class UserResponse(BaseModel):
     id: int
     email: EmailStr
     role: str
+    is_active: bool
+
+class BankAccountCreate(BaseModel):
+    account_type: Literal["savings", "current"]
+
+
+class BankAccountResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    account_number: str
+    account_type: Literal["savings", "current"]
+    balance: Decimal
+    currency: str
     is_active: bool
