@@ -1,6 +1,7 @@
 from app.auth import router as auth_router
 from contextlib import asynccontextmanager
-
+from app.auth import router as auth_router
+from app.accounts import router as accounts_router
 from fastapi import FastAPI
 
 from app.database import Base, engine
@@ -22,6 +23,7 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(accounts_router)
 
 @app.get("/")
 def root():
